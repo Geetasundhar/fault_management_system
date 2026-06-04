@@ -34,6 +34,6 @@ public class EventService {
 
         eventRepository.save(event);
 
-        System.out.println("Event Saved");
+        //System.out.println("Event Saved");
     }
 }

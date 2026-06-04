@@ -20,6 +20,8 @@ public class Alarm {
     private String status;
 
     private String timestamp;
+    
+    private String description;
 
     public Alarm() {
     }
@@ -78,5 +80,13 @@ public class Alarm {
 
     public void setTimestamp(String timestamp) {
         this.timestamp = timestamp;
+    }
+    
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

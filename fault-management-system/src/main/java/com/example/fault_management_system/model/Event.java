@@ -25,6 +25,11 @@ public class Event {
 
     private String rawLog;
 
+    // RCA Fields
+    private String alarmId;
+
+    private String description;
+
     public Event() {
     }
 
@@ -98,5 +103,21 @@ public class Event {
 
     public void setRawLog(String rawLog) {
         this.rawLog = rawLog;
+    }
+
+    public String getAlarmId() {
+        return alarmId;
+    }
+
+    public void setAlarmId(String alarmId) {
+        this.alarmId = alarmId;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

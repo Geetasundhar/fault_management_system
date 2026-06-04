@@ -79,12 +79,8 @@ public class InventoryService {
                 inventory.getRawLog()
         );
 
-        inventoryRepository.save(
-                inventoryData
-        );
+        inventoryRepository.save(inventoryData);
 
-        System.out.println(
-                "Inventory Updated"
-        );
+        //System.out.println("Inventory Updated");
     }
 }

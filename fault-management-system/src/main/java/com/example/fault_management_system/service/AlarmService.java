@@ -2,6 +2,8 @@ package com.example.fault_management_system.service;
 
 import com.example.fault_management_system.model.Alarm;
 import com.example.fault_management_system.model.Inventory;
+import com.example.fault_management_system.model.RCAResult;
+import com.example.fault_management_system.producer.RCAProducer;
 import com.example.fault_management_system.repository.AlarmRepository;
 import org.springframework.stereotype.Service;
 
@@ -12,8 +14,18 @@ public class AlarmService {
 
     private final AlarmRepository alarmRepository;
 
-    public AlarmService(AlarmRepository alarmRepository) {
+    private final RCAProducer rcaProducer;
+
+    private final RCAService rcaService;
+
+    public AlarmService(
+            AlarmRepository alarmRepository,
+            RCAProducer rcaProducer,
+            RCAService rcaService
+    ) {
         this.alarmRepository = alarmRepository;
+        this.rcaProducer = rcaProducer;
+        this.rcaService = rcaService;
     }
 
     public void processAlarm(Inventory inventory) {
@@ -27,7 +39,6 @@ public class AlarmService {
         String status =
                 inventory.getStatus();
 
-        // Find existing same-status alarms
         List<Alarm> existingAlarms =
                 alarmRepository
                         .findByDeviceNameAndInterfaceNameAndStatus(
@@ -36,26 +47,24 @@ public class AlarmService {
                                 status
                         );
 
-        // If already exists -> update timestamp only
         if (!existingAlarms.isEmpty()) {
 
-            Alarm alarm = existingAlarms.get(0);
+            Alarm alarm =
+                    existingAlarms.get(0);
 
             alarm.setTimestamp(
                     inventory.getTimestamp()
             );
 
-            alarmRepository.save(alarm);
-
-            System.out.println(
-                    "Alarm Updated"
+            alarmRepository.save(
+                    alarm
             );
+
+           // System.out.println("Alarm Updated");
 
             return;
         }
 
-        // If current status is UP
-        // clear all DOWN alarms
         if (status.equalsIgnoreCase("UP")) {
 
             List<Alarm> downAlarms =
@@ -68,46 +77,85 @@ public class AlarmService {
 
             for (Alarm downAlarm : downAlarms) {
 
-                downAlarm.setStatus("CLEARED");
-
-                alarmRepository.save(downAlarm);
-
-                System.out.println(
-                        "DOWN Alarm Cleared"
+                downAlarm.setStatus(
+                        "CLEARED"
                 );
+
+                alarmRepository.save(
+                        downAlarm
+                );
+
+                //System.out.println("DOWN Alarm Cleared");
             }
         }
 
-        // Create new alarm
-        Alarm alarm = new Alarm();
+        Alarm alarm =
+                new Alarm();
 
-        alarm.setDeviceName(deviceName);
+        alarm.setDeviceName(
+                deviceName
+        );
 
-        alarm.setInterfaceName(interfaceName);
+        alarm.setInterfaceName(
+                interfaceName
+        );
 
         alarm.setTimestamp(
                 inventory.getTimestamp()
         );
 
-        alarm.setStatus(status);
+        alarm.setStatus(
+                status
+        );
 
         if (status.equalsIgnoreCase("DOWN")) {
 
-            alarm.setAlarmType("LINK_DOWN");
+            alarm.setAlarmType(
+                    "LINK_DOWN"
+            );
 
-            alarm.setSeverity("CRITICAL");
+            alarm.setSeverity(
+                    "CRITICAL"
+            );
+
+            alarm.setDescription(
+                    "RCA Pending"
+            );
 
         } else {
 
-            alarm.setAlarmType("LINK_UP");
+            alarm.setAlarmType(
+                    "LINK_UP"
+            );
 
-            alarm.setSeverity("CLEAR");
+            alarm.setSeverity(
+                    "CLEAR"
+            );
+
+            alarm.setDescription(
+                    "Alarm Cleared"
+            );
         }
 
-        alarmRepository.save(alarm);
+        alarm =
+                alarmRepository.save(
+                        alarm
+                );
 
-        System.out.println(
-                "New Alarm Created"
-        );
+       // System.out.println("New Alarm Created");
+
+        // Generate RCA only for DOWN alarms
+        if (status.equalsIgnoreCase("DOWN")) {
+
+            RCAResult rcaResult =
+                    rcaService.generateRCA(
+                            alarm,
+                            inventory
+                    );
+
+            rcaProducer.sendRCA(
+                    rcaResult
+            );
+        }
     }
 }

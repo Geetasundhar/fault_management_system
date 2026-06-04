@@ -4,28 +4,27 @@ import com.example.fault_management_system.queue.FaultEventQueue;
 import com.example.fault_management_system.service.FaultProcessingService;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Component;
-
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicLong;
 
 @Component
 public class QueueScheduler {
 
-    // One Scheduler Thread
-    private final ScheduledExecutorService scheduler =
-            Executors.newScheduledThreadPool(1);
+    private final FaultEventQueue faultEventQueue;
 
-    // 3 Worker Threads
+    private final FaultProcessingService faultProcessingService;
+
     private final ExecutorService workerPool =
             Executors.newFixedThreadPool(3);
 
-    private final FaultEventQueue faultEventQueue;
+    private final ScheduledExecutorService statsScheduler =
+            Executors.newSingleThreadScheduledExecutor();
 
-    // Only service call
-    private final FaultProcessingService faultProcessingService;
+    private final AtomicLong totalProcessed =
+            new AtomicLong(0);
 
-    private static final int BATCH_SIZE = 10000;
+    private final AtomicLong lastWindowProcessed =
+            new AtomicLong(0);
 
     public QueueScheduler(
             FaultEventQueue faultEventQueue,
@@ -36,81 +35,105 @@ public class QueueScheduler {
     }
 
     @PostConstruct
-    public void startScheduler() {
-        scheduler.scheduleWithFixedDelay(() -> {
-            try {
-                // Wait until 10k logs available
-                if (faultEventQueue.size() < BATCH_SIZE) {
-                    return;
-                }
+    public void startProcessing() {
 
-                System.out.println("\n=================================");
+        System.out.println(
+                "\n================================="
+        );
 
-                System.out.println("PROCESSING NEW BATCH");
+        System.out.println(
+                "STARTING QUEUE PROCESSING"
+        );
 
-                System.out.println("=================================");
+        System.out.println(
+                "Worker Threads : 3"
+        );
 
-                long startTime = System.currentTimeMillis();
+        System.out.println(
+                "=================================\n"
+        );
 
-                List<String> batchLogs = new ArrayList<>();
+        // Start Worker Threads
+        for (int i = 0; i < 3; i++) {
 
-                // Take 10k logs from queue
-                for (int i = 0; i < BATCH_SIZE; i++) {
+            workerPool.submit(() -> {
 
-                    String log =
-                            faultEventQueue.get();
+                while (true) {
 
-                    if (log != null) {
+                    try {
 
-                        batchLogs.add(log);
+                        String log =
+                                faultEventQueue.get();
+
+                        faultProcessingService.process(
+                                log
+                        );
+
+                        long currentCount =
+                                totalProcessed.incrementAndGet();
+
+                        
+                        if (currentCount % 1000 == 0) {
+
+                            System.out.println(
+                                    "Processed Records : "
+                                            + currentCount
+                            );
+                        }
+
+                    } catch (Exception e) {
+
+                        e.printStackTrace();
                     }
                 }
+            });
+        }
 
-                CountDownLatch latch = new CountDownLatch(batchLogs.size());
+        // Performance Report Every 20 Seconds
+        statsScheduler.scheduleAtFixedRate(() -> {
 
-                // Multi-thread processing
-                for (String log : batchLogs) {
+            long currentTotal =
+                    totalProcessed.get();
 
-                    workerPool.submit(() -> {
-                        try {
-                            // Only send log to service
-                            faultProcessingService.process(log);
+            long processedInWindow =
+                    currentTotal -
+                    lastWindowProcessed.get();
 
-                        } catch (Exception e) {
+            lastWindowProcessed.set(
+                    currentTotal
+            );
 
-                            e.printStackTrace();
+            System.out.println(
+                    "\n================================="
+            );
 
-                        } finally {
+            System.out.println(
+                    "PERFORMANCE REPORT"
+            );
 
-                            latch.countDown();
-                        }
-                    });
-                }
+            System.out.println(
+                    "Processed Last 20 Sec : "
+                            + processedInWindow
+            );
 
-                // Wait until all workers finish
-                latch.await();
+            System.out.println(
+                    "Total Processed : "
+                            + currentTotal
+            );
 
-                long endTime = System.currentTimeMillis();
+            System.out.println(
+                    "Current Queue Size : "
+                            + faultEventQueue.size()
+            );
 
-                long totalTime = endTime - startTime;
+            System.out.println(
+                    "Active Worker Threads : 3"
+            );
 
-                System.out.println( "\n=================================");
+            System.out.println(
+                    "=================================\n"
+            );
 
-                System.out.println("BATCH PROCESSING COMPLETED");
-
-                System.out.println("Processed Records : " + batchLogs.size());
-
-                System.out.println("Processing Time : "+ totalTime + " ms");
-
-                System.out.println("Remaining Queue Size : "+ faultEventQueue.size());
-
-                System.out.println( "=================================\n");
-
-            } catch (Exception e) {
-
-                e.printStackTrace();
-            }
-
-        }, 0, 20, TimeUnit.MILLISECONDS);
+        }, 20, 20, TimeUnit.SECONDS);
     }
 }
