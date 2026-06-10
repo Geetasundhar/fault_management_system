@@ -12,12 +12,20 @@ public class Alarm {
     private String deviceName;
 
     private String interfaceName;
+    
+    private long createdTime;
+    
+    private String type;
 
     private String alarmType;
 
     private String severity;
 
     private String status;
+    
+    private String hierarchyLevel;
+    
+    private String alarmState;
 
     private String timestamp;
     
@@ -89,4 +97,36 @@ public class Alarm {
     public void setDescription(String description) {
         this.description = description;
     }
+    
+    public String getType() {
+        return type;
+    }
+    
+    public void setType(String type) {
+        this.type = type;
+    }
+
+	public String getHierarchyLevel() {
+		return hierarchyLevel;
+	}
+
+	public void setHierarchyLevel(String hierarchyLevel) {
+		this.hierarchyLevel = hierarchyLevel;
+	}
+
+	public String getAlarmState() {
+		return alarmState;
+	}
+
+	public void setAlarmState(String alarmState) {
+		this.alarmState = alarmState;
+	}
+
+	public long getCreatedTime() {
+		return createdTime;
+	}
+
+	public void setCreatedTime(long createdTime) {
+		this.createdTime = createdTime;
+	}
 }

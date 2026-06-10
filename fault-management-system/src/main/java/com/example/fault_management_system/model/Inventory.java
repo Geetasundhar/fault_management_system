@@ -10,14 +10,18 @@ public class Inventory {
     private String id;
 
     private String deviceName;
+    private String type;
     private String ipAddress;
     private String interfaceName;
     private int ifIndex;
     private String adminStatus;
     private String operStatus;
     private String status;
+    private String hierarchyLevel;
+    private String parentDevice;
     private String timestamp;
     private String rawLog;
+    
 
     public Inventory() {
     }
@@ -101,4 +105,27 @@ public class Inventory {
     public void setRawLog(String rawLog) {
         this.rawLog = rawLog;
     }
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+    
+    public String getHierarchyLevel() {
+        return hierarchyLevel;
+    }
+    
+    public void setHierarchyLevel(String hierarchyLevel) {
+        this.hierarchyLevel = hierarchyLevel;
+    }
+
+	public String getParentDevice() {
+		return parentDevice;
+	}
+
+	public void setParentDevice(String parentDevice) {
+		this.parentDevice = parentDevice;
+	}
 }

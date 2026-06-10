@@ -18,206 +18,223 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class FaultLogProducer {
 
-    private final KafkaTemplate<String, String> kafkaTemplate;
 
-    private final RegexLogParser regexLogParser;
+private final KafkaTemplate<String, String> kafkaTemplate;
 
-    private final FaultEventQueue faultEventQueue;
+private final RegexLogParser regexLogParser;
 
-    private static final String TOPIC = "fault-topic";
+private final FaultEventQueue faultEventQueue;
 
-    private static final long SUPPRESSION_TIME = 10_000;
+private static final String TOPIC = "fault-topic";
 
-    private final ConcurrentHashMap<String, Long>
-            suppressionCache =
-            new ConcurrentHashMap<>();
+private static final long SUPPRESSION_TIME = 10_000;
 
-    public FaultLogProducer(
-            KafkaTemplate<String, String> kafkaTemplate,
-            RegexLogParser regexLogParser,
-            FaultEventQueue faultEventQueue
-    ) {
-        this.kafkaTemplate = kafkaTemplate;
-        this.regexLogParser = regexLogParser;
-        this.faultEventQueue = faultEventQueue;
-    }
+private final ConcurrentHashMap<String, Long>
+        suppressionCache =
+        new ConcurrentHashMap<>();
 
-    @PostConstruct
-    public void startSending() {
+public FaultLogProducer(
+        KafkaTemplate<String, String> kafkaTemplate,
+        RegexLogParser regexLogParser,
+        FaultEventQueue faultEventQueue
+) {
+    this.kafkaTemplate = kafkaTemplate;
+    this.regexLogParser = regexLogParser;
+    this.faultEventQueue = faultEventQueue;
+}
 
-        Executors.newSingleThreadScheduledExecutor()
-                .scheduleWithFixedDelay(() -> {
+@PostConstruct
+public void startSending() {
 
-                    try {
+    Executors.newSingleThreadScheduledExecutor()
+            .scheduleWithFixedDelay(() -> {
 
-                        int queueSize =
-                                faultEventQueue.size();
+                try {
 
-                        if (queueSize <= 1000) {
+                    int queueSize =
+                            faultEventQueue.size();
 
-                            System.out.println(
-                                    "\n================================="
-                            );
+                    if (queueSize <= 1000) {
 
-                            System.out.println(
-                                    "QUEUE LOW : " + queueSize
-                            );
+                        System.out.println(
+                                "\n================================="
+                        );
 
-                            System.out.println(
-                                    "STARTING NEW FILE INGESTION"
-                            );
+                        System.out.println(
+                                "QUEUE LOW : " + queueSize
+                        );
 
-                            System.out.println(
-                                    "Run Time : "
-                                            + LocalDateTime.now()
-                            );
+                        System.out.println(
+                                "STARTING NEW FILE INGESTION"
+                        );
 
-                            System.out.println(
-                                    "=================================\n"
-                            );
+                        System.out.println(
+                                "Run Time : "
+                                        + LocalDateTime.now()
+                        );
 
-                            suppressionCache.clear();
+                        System.out.println(
+                                "=================================\n"
+                        );
 
-                            sendLogs();
+                        suppressionCache.clear();
 
-                        } else {
+                        sendLogs();
 
-                            System.out.println(
-                                    "Queue Healthy : "
-                                            + queueSize
-                            );
-                        }
+                    } else {
 
-                    } catch (Exception e) {
-
-                        e.printStackTrace();
+                        System.out.println(
+                                "Queue Healthy : "
+                                        + queueSize
+                        );
                     }
 
-                }, 0, 10, TimeUnit.SECONDS);
-    }
+                } catch (Exception e) {
 
-    public void sendLogs() {
+                    e.printStackTrace();
+                }
 
-        long sentCount = 0;
+            }, 0, 10, TimeUnit.SECONDS);
+}
 
-        long suppressedCount = 0;
+public void sendLogs() {
 
-        try {
+    long sentCount = 0;
 
-            InputStream is =
-                    getClass()
-                            .getClassLoader()
-                            .getResourceAsStream(
-                                    "fault1.csv"
-                            );
+    long suppressedCount = 0;
 
-            if (is == null) {
+    try {
+
+        InputStream is =
+                getClass()
+                        .getClassLoader()
+                        .getResourceAsStream(
+                                "log.csv"
+                        );
+
+        if (is == null) {
+
+            System.out.println(
+                    "fault1.csv not found!"
+            );
+
+            return;
+        }
+
+        BufferedReader reader =
+                new BufferedReader(
+                        new InputStreamReader(is)
+                );
+
+        String line;
+
+        while ((line = reader.readLine()) != null) {
+
+            line = line.replace("\t", ", ");
+
+            line = line.replace("\"", "")
+                       .trim();
+
+            if (line.isEmpty()) {
+                continue;
+            }
+
+            Inventory inventory =
+                    regexLogParser.parse(line);
+
+            if (inventory == null) {
+                continue;
+            }
+
+            String key;
+
+            if ("DEVICE".equalsIgnoreCase(
+                    inventory.getType()
+            )) {
+
+                key =
+                        inventory.getDeviceName()
+                        + "-"
+                        + inventory.getHierarchyLevel();
+
+            } else {
+
+                key =
+                        inventory.getDeviceName()
+                        + "-"
+                        + inventory.getInterfaceName();
+            }
+
+            long currentTime =
+                    System.currentTimeMillis();
+
+            Long lastSeen =
+                    suppressionCache.get(key);
+
+            if (lastSeen != null &&
+                    currentTime - lastSeen
+                            < SUPPRESSION_TIME) {
+
+                suppressedCount++;
+
+                continue;
+            }
+
+            suppressionCache.put(
+                    key,
+                    currentTime
+            );
+
+            kafkaTemplate.send(
+                    TOPIC,
+                    line
+            );
+
+            sentCount++;
+
+            if (sentCount % 1000 == 0) {
 
                 System.out.println(
-                        "fault1.csv not found!"
+                        "Sent Records : "
+                                + sentCount
                 );
-
-                return;
             }
-
-            BufferedReader reader =
-                    new BufferedReader(
-                            new InputStreamReader(is)
-                    );
-
-            String line;
-
-            while ((line = reader.readLine()) != null) {
-
-                line = line.replace("\t", ", ");
-
-                line = line.replace("\"", "")
-                           .trim();
-
-                if (line.isEmpty()) {
-                    continue;
-                }
-
-                Inventory inventory =
-                        regexLogParser.parse(line);
-
-                if (inventory == null) {
-                    continue;
-                }
-
-                String key =
-                        inventory.getDeviceName()
-                                + "-"
-                                + inventory.getInterfaceName();
-
-                long currentTime =
-                        System.currentTimeMillis();
-
-                Long lastSeen =
-                        suppressionCache.get(key);
-
-                if (lastSeen != null &&
-                        currentTime - lastSeen
-                                < SUPPRESSION_TIME) {
-
-                    suppressedCount++;
-
-                    continue;
-                }
-
-                suppressionCache.put(
-                        key,
-                        currentTime
-                );
-
-                kafkaTemplate.send(
-                        TOPIC,
-                        line
-                );
-
-                sentCount++;
-
-                if (sentCount % 1000 == 0) {
-
-                    System.out.println(
-                            "Sent Records : "
-                                    + sentCount
-                    );
-                }
-            }
-
-            reader.close();
-
-            System.out.println(
-                    "\n================================="
-            );
-
-            System.out.println(
-                    "FILE PROCESSING COMPLETED"
-            );
-
-            System.out.println(
-                    "Sent Records : "
-                            + sentCount
-            );
-
-            System.out.println(
-                    "Suppressed Records : "
-                            + suppressedCount
-            );
-
-            System.out.println(
-                    "Current Queue Size : "
-                            + faultEventQueue.size()
-            );
-
-            System.out.println(
-                    "=================================\n"
-            );
-
-        } catch (Exception e) {
-
-            e.printStackTrace();
         }
+
+        reader.close();
+
+        System.out.println(
+                "\n================================="
+        );
+
+        System.out.println(
+                "FILE PROCESSING COMPLETED"
+        );
+
+        System.out.println(
+                "Sent Records : "
+                        + sentCount
+        );
+
+        System.out.println(
+                "Suppressed Records : "
+                        + suppressedCount
+        );
+
+        System.out.println(
+                "Current Queue Size : "
+                        + faultEventQueue.size()
+        );
+
+        System.out.println(
+                "=================================\n"
+        );
+
+    } catch (Exception e) {
+
+        e.printStackTrace();
     }
+}
+
+
 }

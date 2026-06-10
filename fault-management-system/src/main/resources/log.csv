@@ -1,0 +1,37 @@
+<28>May 13 20:01:01 CORE-NMS-01-10.1.1.1 NMS[1001]: SNMP_TRAP_CORE_UP: coreStatus up(1)
+"<28>May 13 20:01:05 INDIA-NET-01-10.2.1.1 NMS[1002]: SNMP_TRAP_COUNTRY_UP: country India, status up(1)"
+"<28>May 13 20:01:10 TN-BACKBONE-01-10.3.1.1 NMS[1003]: SNMP_TRAP_STATE_DOWN: state TamilNadu, status down(2)"
+"<28>May 13 20:01:15 CHENNAI-DIST-01-10.4.1.1 NMS[1004]: SNMP_TRAP_DISTRICT_DOWN: district Chennai, status down(2)"
+"<28>May 13 20:01:20 CHENNAI-CITY-01-10.5.1.1 NMS[1005]: SNMP_TRAP_CITY_DOWN: city Chennai, status down(2)"
+"<28>May 13 20:01:25 CHENNAI-ADYAR-01-10.6.1.1 NMS[1006]: SNMP_TRAP_AREA_DOWN: area Adyar, status down(2)"
+<28>May 13 20:01:30 CHE-501-P01-PE01-J-ASR9901-10.48.1.1 NMS[1007]: SNMP_TRAP_DEVICE_DOWN: deviceStatus down(2)
+<28>May 13 20:01:31 CHE-501-P02-PE02-J-ASR9901-10.48.1.2 NMS[1008]: SNMP_TRAP_DEVICE_DOWN: deviceStatus down(2)
+<28>May 13 20:01:32 CHE-501-P03-PE03-J-ASR9901-10.48.1.3 NMS[1009]: SNMP_TRAP_DEVICE_DOWN: deviceStatus down(2)
+<28>May 13 20:02:01 CORE-NMS-01-10.1.1.1 NMS[1010]: SNMP_TRAP_CORE_UP: coreStatus up(1)
+"<28>May 13 20:02:05 INDIA-NET-01-10.2.1.1 NMS[1011]: SNMP_TRAP_COUNTRY_UP: country India, status up(1)"
+"<28>May 13 20:02:10 TN-BACKBONE-01-10.3.1.1 NMS[1012]: SNMP_TRAP_STATE_UP: state TamilNadu, status up(1)"
+"<28>May 13 20:02:15 CHENNAI-DIST-01-10.4.1.1 NMS[1013]: SNMP_TRAP_DISTRICT_UP: district Chennai, status up(1)"
+"<28>May 13 20:02:20 CHENNAI-CITY-01-10.5.1.1 NMS[1014]: SNMP_TRAP_CITY_UP: city Chennai, status up(1)"
+"<28>May 13 20:02:25 CHENNAI-ADYAR-01-10.6.1.1 NMS[1015]: SNMP_TRAP_AREA_UP: area Adyar, status up(1)"
+<28>May 13 20:02:30 CHE-501-P01-PE01-J-ASR9901-10.48.1.1 NMS[1016]: SNMP_TRAP_DEVICE_UP: deviceStatus up(1)
+<28>May 13 20:02:31 CHE-501-P02-PE02-J-ASR9901-10.48.1.2 NMS[1017]: SNMP_TRAP_DEVICE_UP: deviceStatus up(1)
+<28>May 13 20:02:32 CHE-501-P03-PE03-J-ASR9901-10.48.1.3 NMS[1018]: SNMP_TRAP_DEVICE_UP: deviceStatus up(1)
+<28>May 13 20:03:00 CHE-501-P01-PE01-J-ASR9901-10.48.1.1 NMS[1019]: SNMP_TRAP_DEVICE_DOWN: deviceStatus down(2)
+<28>May 13 20:03:30 CHE-501-P01-PE01-J-ASR9901-10.48.1.1 NMS[1020]: SNMP_TRAP_DEVICE_UP: deviceStatus up(1)
+"<28>May 13 20:01:27 CHE-00001-P01-PE01-J-ASR9901-CHENNAI-10.48.0.0 mib2d[63804]: SNMP_TRAP_LINK_DOWN: ifIndex 100, ifAdminStatus down(2), ifOperStatus down(2), ifName ge-0/0/0"
+"<28>May 13 20:01:27 CHE-00002-P01-PE01-J-ASR9901-CHENNAI-10.48.0.1 mib2d[63804]: SNMP_TRAP_LINK_UP: ifIndex 101, ifAdminStatus up(1), ifOperStatus up(1), ifName ge-0/0/1"
+"<28>May 13 20:01:27 CHE-00003-P01-PE01-J-ASR9901-CHENNAI-10.48.0.2 mib2d[63804]: SNMP_TRAP_LINK_DOWN: ifIndex 102, ifAdminStatus up(1), ifOperStatus down(2), ifName ge-0/0/2"
+"<28>May 13 20:01:27 CHE-00004-P01-PE01-J-ASR9901-CHENNAI-10.48.0.3 mib2d[63804]: SNMP_TRAP_LINK_UP: ifIndex 103, ifAdminStatus up(1), ifOperStatus up(1), ifName ge-0/0/3"
+"<28>May 13 20:01:27 CHE-00005-P01-PE01-J-ASR9901-CHENNAI-10.48.0.4 mib2d[63804]: SNMP_TRAP_LINK_DOWN: ifIndex 104, ifAdminStatus up(1), ifOperStatus down(2), ifName ge-0/0/4"
+"<28>May 13 20:01:27 CHE-00006-P01-PE01-J-ASR9901-CHENNAI-10.48.0.5 mib2d[63804]: SNMP_TRAP_LINK_UP: ifIndex 105, ifAdminStatus up(1), ifOperStatus up(1), ifName ge-0/0/5"
+"<28>May 13 20:01:27 CHE-00007-P01-PE01-J-ASR9901-CHENNAI-10.48.0.6 mib2d[63804]: SNMP_TRAP_LINK_DOWN: ifIndex 106, ifAdminStatus up(1), ifOperStatus down(2), ifName ge-0/0/6"
+"<28>May 13 20:01:27 CHE-00008-P01-PE01-J-ASR9901-CHENNAI-10.48.0.7 mib2d[63804]: SNMP_TRAP_LINK_UP: ifIndex 107, ifAdminStatus up(1), ifOperStatus up(1), ifName ge-0/0/7"
+"<28>May 13 20:01:27 CHE-00009-P01-PE01-J-ASR9901-CHENNAI-10.48.0.8 mib2d[63804]: SNMP_TRAP_LINK_DOWN: ifIndex 108, ifAdminStatus up(1), ifOperStatus down(2), ifName ge-0/0/8"
+"<28>May 13 20:01:27 CHE-00010-P01-PE01-J-ASR9901-CHENNAI-10.48.0.9 mib2d[63804]: SNMP_TRAP_LINK_UP: ifIndex 109, ifAdminStatus up(1), ifOperStatus up(1), ifName ge-0/0/9"
+"<28>May 13 20:01:27 CHE-00011-P01-PE01-J-ASR9901-CHENNAI-10.48.0.10 mib2d[63804]: SNMP_TRAP_LINK_DOWN: ifIndex 110, ifAdminStatus up(1), ifOperStatus down(2), ifName ge-0/0/10"
+"<28>May 13 20:01:27 CHE-00012-P01-PE01-J-ASR9901-CHENNAI-10.48.0.11 mib2d[63804]: SNMP_TRAP_LINK_UP: ifIndex 111, ifAdminStatus up(1), ifOperStatus up(1), ifName ge-0/0/11"
+"<28>May 13 20:01:27 CHE-00013-P01-PE01-J-ASR9901-CHENNAI-10.48.0.12 mib2d[63804]: SNMP_TRAP_LINK_DOWN: ifIndex 112, ifAdminStatus up(1), ifOperStatus down(2), ifName ge-0/0/12"
+"<28>May 13 20:01:27 CHE-00014-P01-PE01-J-ASR9901-CHENNAI-10.48.0.13 mib2d[63804]: SNMP_TRAP_LINK_UP: ifIndex 113, ifAdminStatus up(1), ifOperStatus up(1), ifName ge-0/0/13"
+"<28>May 13 20:01:27 CHE-00015-P01-PE01-J-ASR9901-CHENNAI-10.48.0.14 mib2d[63804]: SNMP_TRAP_LINK_DOWN: ifIndex 114, ifAdminStatus up(1), ifOperStatus down(2), ifName ge-0/0/14"
+"<28>May 13 20:01:27 CHE-00016-P01-PE01-J-ASR9901-CHENNAI-10.48.0.15 mib2d[63804]: SNMP_TRAP_LINK_UP: ifIndex 115, ifAdminStatus up(1), ifOperStatus up(1), ifName ge-0/0/15"
+"<28>May 13 20:01:27 CHE-00017-P01-PE01-J-ASR9901-CHENNAI-10.48.0.16 mib2d[63804]: SNMP_TRAP_LINK_DOWN: ifIndex 116, ifAdminStatus up(1), ifOperStatus down(2), ifName ge-0/0/16"

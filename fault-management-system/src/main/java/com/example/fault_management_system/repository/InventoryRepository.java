@@ -9,8 +9,21 @@ public interface InventoryRepository
         extends MongoRepository<Inventory, String> {
 
     Optional<Inventory>
-    findByDeviceNameAndInterfaceName(
+    findByDeviceNameAndInterfaceNameAndType(
             String deviceName,
-            String interfaceName
+            String interfaceName,
+            String type
+    );
+
+    Optional<Inventory>
+    findByDeviceNameAndHierarchyLevelAndType(
+            String deviceName,
+            String hierarchyLevel,
+            String type
+    );
+    
+    Optional<Inventory>
+    findByDeviceName(
+            String deviceName
     );
 }

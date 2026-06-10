@@ -13,6 +13,8 @@ public class FSM {
 
     private String interfaceName;
 
+    private String type;
+
     private String currentState;
 
     private String lastUpdated;
@@ -58,5 +60,13 @@ public class FSM {
 
     public void setLastUpdated(String lastUpdated) {
         this.lastUpdated = lastUpdated;
+    }
+    
+    public String getType() {
+        return type;
+    }
+    
+    public void setType(String type) {
+        this.type = type;
     }
 }

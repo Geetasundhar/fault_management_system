@@ -21,8 +21,12 @@ public class Event {
 
     private String eventType;
 
-    private String status;
+    private String type;
+    
+    private String hierarchyLevel;
 
+    private String status;
+    
     private String rawLog;
 
     // RCA Fields
@@ -120,4 +124,20 @@ public class Event {
     public void setDescription(String description) {
         this.description = description;
     }
+    
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+	public String getHierarchyLevel() {
+		return hierarchyLevel;
+	}
+
+	public void setHierarchyLevel(String hierarchyLevel) {
+		this.hierarchyLevel = hierarchyLevel;
+	}
 }

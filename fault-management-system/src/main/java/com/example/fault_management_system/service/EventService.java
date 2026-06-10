@@ -18,22 +18,86 @@ public class EventService {
 
         Event event = new Event();
 
-        event.setTimestamp(inventory.getTimestamp());
-        event.setDeviceName(inventory.getDeviceName());
-        event.setIpAddress(inventory.getIpAddress());
-        event.setInterfaceName(inventory.getInterfaceName());
-        event.setIfIndex(inventory.getIfIndex());
-        event.setStatus(inventory.getStatus());
-        event.setRawLog(inventory.getRawLog());
+        event.setTimestamp(
+                inventory.getTimestamp()
+        );
 
-        if (inventory.getStatus().equalsIgnoreCase("DOWN")) {
-            event.setEventType("LINK_DOWN");
-        } else {
-            event.setEventType("LINK_UP");
+        event.setDeviceName(
+                inventory.getDeviceName()
+        );
+
+        event.setIpAddress(
+                inventory.getIpAddress()
+        );
+
+        event.setInterfaceName(
+                inventory.getInterfaceName()
+        );
+
+        event.setIfIndex(
+                inventory.getIfIndex()
+        );
+
+        event.setStatus(
+                inventory.getStatus()
+        );
+
+        event.setRawLog(
+                inventory.getRawLog()
+        );
+
+        event.setType(
+                inventory.getType()
+        );
+
+        event.setHierarchyLevel(
+                inventory.getHierarchyLevel()
+        );
+
+        // Interface Events
+        if ("INTERFACE".equalsIgnoreCase(
+                inventory.getType()
+        )) {
+
+            if ("DOWN".equalsIgnoreCase(
+                    inventory.getStatus()
+            )) {
+
+                event.setEventType(
+                        "LINK_DOWN"
+                );
+
+            } else {
+
+                event.setEventType(
+                        "LINK_UP"
+                );
+            }
         }
 
-        eventRepository.save(event);
+        // Device Events
+        else {
 
-        //System.out.println("Event Saved");
+            if ("DOWN".equalsIgnoreCase(
+                    inventory.getStatus()
+            )) {
+
+                event.setEventType(
+                        inventory.getHierarchyLevel()
+                                + "_DOWN"
+                );
+
+            } else {
+
+                event.setEventType(
+                        inventory.getHierarchyLevel()
+                                + "_UP"
+                );
+            }
+        }
+
+        eventRepository.save(
+                event
+        );
     }
 }

@@ -9,8 +9,7 @@ import java.util.Optional;
 @Service
 public class InventoryService {
 
-    private final InventoryRepository
-            inventoryRepository;
+    private final InventoryRepository inventoryRepository;
 
     public InventoryService(
             InventoryRepository inventoryRepository
@@ -23,12 +22,33 @@ public class InventoryService {
             Inventory inventory
     ) {
 
-        Optional<Inventory> existingInventory =
-                inventoryRepository
-                        .findByDeviceNameAndInterfaceName(
-                                inventory.getDeviceName(),
-                                inventory.getInterfaceName()
-                        );
+        Optional<Inventory> existingInventory;
+
+        // INTERFACE Inventory
+        if ("INTERFACE".equalsIgnoreCase(
+                inventory.getType()
+        )) {
+
+            existingInventory =
+                    inventoryRepository
+                            .findByDeviceNameAndInterfaceNameAndType(
+                                    inventory.getDeviceName(),
+                                    inventory.getInterfaceName(),
+                                    inventory.getType()
+                            );
+        }
+
+        // DEVICE Inventory
+        else {
+
+            existingInventory =
+                    inventoryRepository
+                            .findByDeviceNameAndHierarchyLevelAndType(
+                                    inventory.getDeviceName(),
+                                    inventory.getHierarchyLevel(),
+                                    inventory.getType()
+                            );
+        }
 
         Inventory inventoryData;
 
@@ -42,6 +62,14 @@ public class InventoryService {
             inventoryData =
                     new Inventory();
         }
+
+        inventoryData.setType(
+                inventory.getType()
+        );
+
+        inventoryData.setHierarchyLevel(
+                inventory.getHierarchyLevel()
+        );
 
         inventoryData.setDeviceName(
                 inventory.getDeviceName()
@@ -71,6 +99,10 @@ public class InventoryService {
                 inventory.getStatus()
         );
 
+        inventoryData.setParentDevice(
+                inventory.getParentDevice()
+        );
+
         inventoryData.setTimestamp(
                 inventory.getTimestamp()
         );
@@ -79,8 +111,8 @@ public class InventoryService {
                 inventory.getRawLog()
         );
 
-        inventoryRepository.save(inventoryData);
-
-        //System.out.println("Inventory Updated");
+        inventoryRepository.save(
+                inventoryData
+        );
     }
 }

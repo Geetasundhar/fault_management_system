@@ -12,17 +12,42 @@ public class FSMService {
 
     private final FSMRepository fsmRepository;
 
-    public FSMService(FSMRepository fsmRepository) {
+    public FSMService(
+            FSMRepository fsmRepository
+    ) {
         this.fsmRepository = fsmRepository;
     }
 
-    public void updateFSM(Inventory inventory) {
+    public void updateFSM(
+            Inventory inventory
+    ) {
 
-        Optional<FSM> optionalFSM =
-                fsmRepository.findByDeviceNameAndInterfaceName(
-                        inventory.getDeviceName(),
-                        inventory.getInterfaceName()
-                );
+        Optional<FSM> optionalFSM;
+
+        // INTERFACE FSM
+        if ("INTERFACE".equalsIgnoreCase(
+                inventory.getType()
+        )) {
+
+            optionalFSM =
+                    fsmRepository
+                            .findByDeviceNameAndInterfaceNameAndType(
+                                    inventory.getDeviceName(),
+                                    inventory.getInterfaceName(),
+                                    inventory.getType()
+                            );
+        }
+
+        // DEVICE FSM
+        else {
+
+        	optionalFSM =
+        	        fsmRepository
+        	                .findByDeviceNameAndType(
+        	                        inventory.getDeviceName(),
+        	                        inventory.getType()
+        	                );
+        }
 
         FSM fsm;
 
@@ -35,13 +60,28 @@ public class FSMService {
             fsm = new FSM();
         }
 
-        fsm.setDeviceName(inventory.getDeviceName());
-        fsm.setInterfaceName(inventory.getInterfaceName());
-        fsm.setCurrentState(inventory.getStatus());
-        fsm.setLastUpdated(inventory.getTimestamp());
+        fsm.setType(
+                inventory.getType()
+        );
 
-        fsmRepository.save(fsm);
+        fsm.setDeviceName(
+                inventory.getDeviceName()
+        );
 
-        //System.out.println("FSM Updated");
+        fsm.setInterfaceName(
+                inventory.getInterfaceName()
+        );
+
+        fsm.setCurrentState(
+                inventory.getStatus()
+        );
+
+        fsm.setLastUpdated(
+                inventory.getTimestamp()
+        );
+
+        fsmRepository.save(
+                fsm
+        );
     }
 }

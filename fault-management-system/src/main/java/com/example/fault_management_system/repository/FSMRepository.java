@@ -8,8 +8,14 @@ import java.util.Optional;
 public interface FSMRepository
         extends MongoRepository<FSM, String> {
 
-    Optional<FSM> findByDeviceNameAndInterfaceName(
+    Optional<FSM> findByDeviceNameAndInterfaceNameAndType(
             String deviceName,
-            String interfaceName
+            String interfaceName,
+            String type
+    );
+
+    Optional<FSM> findByDeviceNameAndType(
+            String deviceName,
+            String type
     );
 }

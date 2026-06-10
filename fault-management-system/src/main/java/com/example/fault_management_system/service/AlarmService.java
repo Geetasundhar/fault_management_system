@@ -2,8 +2,6 @@ package com.example.fault_management_system.service;
 
 import com.example.fault_management_system.model.Alarm;
 import com.example.fault_management_system.model.Inventory;
-import com.example.fault_management_system.model.RCAResult;
-import com.example.fault_management_system.producer.RCAProducer;
 import com.example.fault_management_system.repository.AlarmRepository;
 import org.springframework.stereotype.Service;
 
@@ -12,150 +10,192 @@ import java.util.List;
 @Service
 public class AlarmService {
 
-    private final AlarmRepository alarmRepository;
 
-    private final RCAProducer rcaProducer;
+private final AlarmRepository alarmRepository;
 
-    private final RCAService rcaService;
+public AlarmService(
+        AlarmRepository alarmRepository
+) {
+    this.alarmRepository = alarmRepository;
+}
 
-    public AlarmService(
-            AlarmRepository alarmRepository,
-            RCAProducer rcaProducer,
-            RCAService rcaService
-    ) {
-        this.alarmRepository = alarmRepository;
-        this.rcaProducer = rcaProducer;
-        this.rcaService = rcaService;
-    }
+public void processAlarm(Inventory inventory) {
 
-    public void processAlarm(Inventory inventory) {
+    String deviceName =
+            inventory.getDeviceName();
 
-        String deviceName =
-                inventory.getDeviceName();
+    String interfaceName =
+            inventory.getInterfaceName();
 
-        String interfaceName =
-                inventory.getInterfaceName();
+    String status =
+            inventory.getStatus();
 
-        String status =
-                inventory.getStatus();
+    List<Alarm> existingAlarms;
 
-        List<Alarm> existingAlarms =
+    // INTERFACE Alarm Logic
+    if ("INTERFACE".equalsIgnoreCase(
+            inventory.getType()
+    )) {
+
+        existingAlarms =
                 alarmRepository
-                        .findByDeviceNameAndInterfaceNameAndStatus(
+                        .findByDeviceNameAndInterfaceNameAndStatusAndType(
                                 deviceName,
                                 interfaceName,
-                                status
+                                status,
+                                inventory.getType()
                         );
+    }
 
-        if (!existingAlarms.isEmpty()) {
+    // DEVICE Alarm Logic
+    else {
 
-            Alarm alarm =
-                    existingAlarms.get(0);
+        existingAlarms =
+                alarmRepository
+                        .findByDeviceNameAndHierarchyLevelAndStatusAndType(
+                                deviceName,
+                                inventory.getHierarchyLevel(),
+                                status,
+                                inventory.getType()
+                        );
+    }
 
-            alarm.setTimestamp(
-                    inventory.getTimestamp()
-            );
-
-            alarmRepository.save(
-                    alarm
-            );
-
-           // System.out.println("Alarm Updated");
-
-            return;
-        }
-
-        if (status.equalsIgnoreCase("UP")) {
-
-            List<Alarm> downAlarms =
-                    alarmRepository
-                            .findByDeviceNameAndInterfaceNameAndStatus(
-                                    deviceName,
-                                    interfaceName,
-                                    "DOWN"
-                            );
-
-            for (Alarm downAlarm : downAlarms) {
-
-                downAlarm.setStatus(
-                        "CLEARED"
-                );
-
-                alarmRepository.save(
-                        downAlarm
-                );
-
-                //System.out.println("DOWN Alarm Cleared");
-            }
-        }
+    // Duplicate Alarm Found
+    if (!existingAlarms.isEmpty()) {
 
         Alarm alarm =
-                new Alarm();
-
-        alarm.setDeviceName(
-                deviceName
-        );
-
-        alarm.setInterfaceName(
-                interfaceName
-        );
+                existingAlarms.get(0);
 
         alarm.setTimestamp(
                 inventory.getTimestamp()
         );
 
-        alarm.setStatus(
-                status
+        alarmRepository.save(
+                alarm
         );
 
-        if (status.equalsIgnoreCase("DOWN")) {
+        return;
+    }
 
-            alarm.setAlarmType(
-                    "LINK_DOWN"
-            );
+    // Clear Existing DOWN Alarm
+    if (status.equalsIgnoreCase("UP")) {
 
-            alarm.setSeverity(
-                    "CRITICAL"
-            );
+        List<Alarm> downAlarms;
 
-            alarm.setDescription(
-                    "RCA Pending"
-            );
+        if ("INTERFACE".equalsIgnoreCase(
+                inventory.getType()
+        )) {
 
-        } else {
-
-            alarm.setAlarmType(
-                    "LINK_UP"
-            );
-
-            alarm.setSeverity(
-                    "CLEAR"
-            );
-
-            alarm.setDescription(
-                    "Alarm Cleared"
-            );
+            downAlarms =
+                    alarmRepository
+                            .findByDeviceNameAndInterfaceNameAndStatusAndType(
+                                    deviceName,
+                                    interfaceName,
+                                    "DOWN",
+                                    inventory.getType()
+                            );
         }
 
-        alarm =
-                alarmRepository.save(
-                        alarm
-                );
+        else {
 
-       // System.out.println("New Alarm Created");
+            downAlarms =
+                    alarmRepository
+                            .findByDeviceNameAndHierarchyLevelAndStatusAndType(
+                                    deviceName,
+                                    inventory.getHierarchyLevel(),
+                                    "DOWN",
+                                    inventory.getType()
+                            );
+        }
 
-        // Generate RCA only for DOWN alarms
-        if (status.equalsIgnoreCase("DOWN")) {
+        for (Alarm downAlarm : downAlarms) {
 
-            RCAResult rcaResult =
-                    rcaService.generateRCA(
-                            alarm,
-                            inventory
-                    );
+            downAlarm.setStatus(
+                    "CLEARED"
+            );
 
-            rcaProducer.sendRCA(
-                    rcaResult
+            downAlarm.setAlarmState(
+                    "CLEARED"
+            );
+
+            alarmRepository.save(
+                    downAlarm
             );
         }
     }
+
+    Alarm alarm =
+            new Alarm();
+
+    alarm.setDeviceName(
+            deviceName
+    );
+
+    alarm.setInterfaceName(
+            interfaceName
+    );
+
+    alarm.setHierarchyLevel(
+            inventory.getHierarchyLevel()
+    );
+
+    alarm.setType(
+            inventory.getType()
+    );
+
+    alarm.setTimestamp(
+            inventory.getTimestamp()
+    );
+
+    alarm.setStatus(
+            status
+    );
+
+    if (status.equalsIgnoreCase("DOWN")) {
+
+        alarm.setAlarmType(
+                "DOWN"
+        );
+
+        alarm.setSeverity(
+                "CRITICAL"
+        );
+
+        alarm.setDescription(
+                "RCA Pending"
+        );
+
+        alarm.setAlarmState(
+                "OPEN"
+        );
+
+        alarm.setCreatedTime(
+                System.currentTimeMillis()
+        );
+
+    } else {
+
+        alarm.setAlarmType(
+                "UP"
+        );
+
+        alarm.setSeverity(
+                "CLEAR"
+        );
+
+        alarm.setDescription(
+                "Alarm Cleared"
+        );
+
+        alarm.setAlarmState(
+                "CLEARED"
+        );
+    }
+
+    alarmRepository.save(
+            alarm
+    );
+}
+
+
 }
